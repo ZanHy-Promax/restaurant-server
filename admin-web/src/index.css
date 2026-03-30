@@ -1,0 +1,154 @@
+﻿/* Preserve the original admin styles while normalizing the root app shell. */
+@import url('../css/style.css');
+@import url('../css/menu-style.css');
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/*
+  React modals are currently rendered inside page containers.
+  The legacy `.page` effect uses `backdrop-filter`, which creates a containing
+  block and causes `position: fixed` modals to center within the page box
+  instead of the viewport. Disable it here so all existing modals stay
+  viewport-centered without rewriting every modal component at once.
+*/
+.page {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+/*
+  Global modal hardening:
+  - keep dialogs centered in the viewport
+  - prevent oversized forms from running off-screen
+  - keep the close control visible
+  - allow the backdrop and dialog body to scroll independently when needed
+*/
+.modal {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 3000 !important;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow: auto;
+    background: rgba(15, 23, 42, 0.5);
+}
+
+.modal[style*="flex"] {
+    display: flex !important;
+}
+
+.modal-content {
+    position: relative;
+    margin: auto;
+    width: min(720px, calc(100vw - 48px));
+    max-width: calc(100vw - 48px);
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+    padding: 28px;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.28);
+}
+
+.modal-content h2 {
+    padding-right: 56px;
+}
+
+.modal-content .form-actions {
+    flex-wrap: wrap;
+}
+
+.close-btn {
+    position: sticky;
+    top: 0;
+    float: right;
+    right: 0;
+    margin: -6px -6px 12px 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(255, 255, 255, 0.96);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    line-height: 1;
+    font-weight: 400;
+    cursor: pointer;
+    z-index: 3;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+}
+
+.modal-content form {
+    max-width: 100%;
+}
+
+.modal-content input,
+.modal-content select,
+.modal-content textarea {
+    max-width: 100%;
+}
+
+.page-content {
+    max-width: 100%;
+}
+
+.action-bar,
+.search-filter,
+.date-filter,
+.action-buttons {
+    flex-wrap: wrap;
+}
+
+.search-box,
+.filter,
+.date-filter label {
+    max-width: 100%;
+}
+
+.page table {
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    .modal {
+        padding: 16px;
+        align-items: flex-start;
+    }
+
+    .modal-content {
+        width: min(100%, calc(100vw - 32px));
+        max-width: calc(100vw - 32px);
+        max-height: calc(100vh - 32px);
+        padding: 20px;
+        border-radius: 16px;
+    }
+
+    .modal-content h2 {
+        padding-right: 44px;
+        font-size: 24px;
+    }
+
+    .close-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 24px;
+    }
+}

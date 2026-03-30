@@ -49,9 +49,14 @@ function createWindow() {
     });
 
     // Load file HTML
-    const loginPath = path.join(__dirname, 'login.html');
-    console.log('Loading login.html from:', loginPath);
-    mainWindow.loadFile('login.html');
+    if (isDev) {
+        console.log('Loading Vite dev server...');
+        mainWindow.loadURL('http://localhost:5173');
+    } else {
+        const indexPath = path.join(__dirname, 'dist', 'index.html');
+        console.log('Loading index.html from:', indexPath);
+        mainWindow.loadFile(indexPath);
+    }
 
     // Hiển thị cửa sổ khi đã sẵn sàng
     mainWindow.once('ready-to-show', () => {

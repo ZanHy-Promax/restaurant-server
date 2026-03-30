@@ -24,6 +24,9 @@ const safeOrder = (order) => {
   }
   obj.table_id = obj.tableId;
   obj.user_id = obj.userId;
+  obj.table_key = obj.tableKey || null;
+  obj.payment_status = obj.paymentStatus || 'unpaid';
+  obj.order_time = obj.orderTime;
   return obj;
 };
 
@@ -112,7 +115,11 @@ const createOrder = async (req, res) => {
     await Table.findByIdAndUpdate(table_id, { status: 'Chờ xác nhận' });
 
     if (req.io) {
-      req.io.to(`table_${table_id}`).emit('new_order', { order_id: order._id });
+      req.io.to(`table_${table_id}`).emit('new_order', {
+        order_id: order._id,
+        table_id,
+        status: order.status,
+      });
     }
 
     res.status(201).json(safeOrder(order));
@@ -252,7 +259,10 @@ const requestPayment = async (req, res) => {
         paymentStatus: { $ne: 'paid' }
       },
       {
-        $set: { paymentStatus: 'waiting' }
+        $set: {
+          paymentStatus: 'waiting',
+          status: 'Yêu cầu thanh toán'
+        }
       }
     );
 
@@ -265,6 +275,15 @@ const requestPayment = async (req, res) => {
       order_ids: orderIds,
       order_count: allOrders.length
     });
+
+    if (req.io) {
+      req.io.emit('order_status_updated', {
+        order_id: orderId,
+        table_id: tableId,
+        status: 'Yêu cầu thanh toán',
+        payment_status: 'waiting'
+      });
+    }
 
     res.json({ 
       success: true, 

@@ -1,4 +1,4 @@
-/* Reset CSS */
+﻿/* Reset CSS */
 * {
     margin: 0;
     padding: 0;
@@ -43,7 +43,7 @@
 }
 
 /* Body and Background */
-body {
+.login-page {
     min-height: 100vh;
     display: flex;
     align-items: center;
@@ -54,7 +54,7 @@ body {
 }
 
 /* Background Slideshow */
-body::before {
+.login-page::before {
     content: '';
     position: fixed;
     top: -10%;
@@ -70,7 +70,7 @@ body::before {
 }
 
 /* Aurora Gradient Overlay */
-body::after {
+.login-page::after {
     content: '';
     position: fixed;
     top: 0;
@@ -81,7 +81,7 @@ body::after {
     background: linear-gradient(135deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.8));
 }
 
-/* 🎨 BACKGROUND OPTIONS - Uncomment one to change: */
+/* đŸ¨ BACKGROUND OPTIONS - Uncomment one to change: */
 /*
    HOW TO CHANGE BACKGROUND:
    1. Comment out the current @keyframes backgroundSlideshow
@@ -89,7 +89,7 @@ body::after {
    3. Save and refresh the page
 */
 
-/* 🌟 CURRENT: Aurora Borealis Collection */
+/* đŸŒŸ CURRENT: Aurora Borealis Collection */
 @keyframes backgroundSlideshow {
     0%, 22% {
         background-image: url('https://images.unsplash.com/photo-1531366936337-7c912a4589a7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
@@ -108,7 +108,7 @@ body::after {
     }
 }
 
-/* 🍽️ Option 1: Fine Dining Collection */
+/* đŸ½ï¸ Option 1: Fine Dining Collection */
 /*
 @keyframes backgroundSlideshow {
     0%, 22% {
@@ -129,7 +129,7 @@ body::after {
 }
 */
 
-/* 🌃 Option 2: Modern Restaurant Night */
+/* đŸŒƒ Option 2: Modern Restaurant Night */
 /*
 @keyframes backgroundSlideshow {
     0%, 22% {
@@ -150,7 +150,7 @@ body::after {
 }
 */
 
-/* ✨ Option 3: Aurora Borealis Collection */
+/* âœ¨ Option 3: Aurora Borealis Collection */
 /*
 @keyframes backgroundSlideshow {
     0%, 22% {
@@ -171,7 +171,7 @@ body::after {
 }
 */
 
-/* 🏙️ Option 4: Luxury Hotel & Restaurant */
+/* đŸ™ï¸ Option 4: Luxury Hotel & Restaurant */
 /*
 @keyframes backgroundSlideshow {
     0%, 22% {
@@ -192,7 +192,7 @@ body::after {
 }
 */
 
-/* 🍷 Option 5: Wine & Dining */
+/* đŸ· Option 5: Wine & Dining */
 /*
 @keyframes backgroundSlideshow {
     0%, 22% {
@@ -213,7 +213,7 @@ body::after {
 }
 */
 
-/* 🌺 Option 6: Tropical Restaurant */
+/* đŸŒº Option 6: Tropical Restaurant */
 /*
 @keyframes backgroundSlideshow {
     0%, 22% {
@@ -312,10 +312,22 @@ body::after {
 }
 
 /* Login Container */
+.login-page {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
 .login-container {
     width: 100%;
     max-width: 450px;
     animation: slideInUp 0.8s ease-out;
+    position: relative;
+    z-index: 1;
 }
 
 @keyframes slideInUp {
@@ -534,7 +546,7 @@ body::after {
 }
 
 .remember-me input[type="checkbox"]:checked + .checkmark::after {
-    content: '✓';
+    content: 'âœ“';
     position: absolute;
     top: 50%;
     left: 50%;
@@ -637,12 +649,12 @@ body::after {
 }
 
 .notification.success .notification-icon::before {
-    content: '✓';
+    content: 'âœ“';
     color: var(--success-color);
 }
 
 .notification.error .notification-icon::before {
-    content: '✕';
+    content: 'âœ•';
     color: var(--danger-color);
 }
 
@@ -675,7 +687,7 @@ body::after {
 }
 
 @media (max-width: 480px) {
-    body {
+    .login-page {
         padding: 10px;
     }
     
@@ -709,3 +721,4 @@ body::after {
         transform: translateY(0);
     }
 }
+

@@ -18,7 +18,6 @@ const createServiceProxy = (target, pathRewrites = {}) => {
       }
     },
     onProxyRes: (proxyRes, req, res) => {
-      // Đảm bảo response có charset=utf-8 nếu là JSON
       const contentType = proxyRes.headers['content-type'];
       if (contentType && contentType.includes('application/json') && !contentType.includes('charset')) {
         proxyRes.headers['content-type'] = 'application/json; charset=utf-8';
@@ -32,7 +31,7 @@ const createServiceProxy = (target, pathRewrites = {}) => {
       res.end(JSON.stringify({
         message: 'Proxy error',
         error: err.message,
-        target: target,
+        target,
         url: req.url,
         method: req.method
       }), 'utf8');
@@ -44,10 +43,13 @@ const createImageServiceProxy = () => {
   return createProxyMiddleware({
     target: 'http://localhost:3007',
     changeOrigin: true,
+    pathRewrite: {
+      '^/api/images/storage/stats$': '/api/storage/stats',
+      '^/api/images/cleanup$': '/api/cleanup'
+    },
     logLevel: 'debug',
     secure: false,
     onProxyRes: (proxyRes, req, res) => {
-      // Đảm bảo response có charset=utf-8 nếu là JSON
       const contentType = proxyRes.headers['content-type'];
       if (contentType && contentType.includes('application/json') && !contentType.includes('charset')) {
         proxyRes.headers['content-type'] = 'application/json; charset=utf-8';
@@ -73,4 +75,3 @@ module.exports = {
   createServiceProxy,
   createImageServiceProxy
 };
-

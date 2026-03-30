@@ -1,6 +1,9 @@
 const express = require('express');
 const path = require('path');
 const { auth, serviceClient } = require('../../shared');
+const Table = require('../../shared/models/Table');
+const TableKey = require('../../shared/models/TableKey');
+const Order = require('../../shared/models/Order');
 const tablesController = require('../controllers/tables');
 const keysController = require('../controllers/keys');
 const customerController = require('../controllers/customer');
@@ -79,22 +82,19 @@ router.get('/api/tables/access/:key', keysController.accessTable);
 router.post('/api/tables/invalidate/:key', auth.authenticateToken, async (req, res) => {
   try {
     const { key } = req.params;
-    const { tableDbQuery } = require('../controllers/tables');
-    const result = await tableDbQuery(
-      'UPDATE table_keys SET is_valid = @isValid OUTPUT INSERTED.* WHERE key_value = @key',
-      [
-        { name: 'key', type: db.sql.NVarChar(100), value: key },
-        { name: 'isValid', type: db.sql.Bit, value: false },
-      ],
+    const updatedKey = await TableKey.findOneAndUpdate(
+      { keyValue: key },
+      { $set: { isValid: false } },
+      { new: true },
     );
 
-    if (result.recordset.length === 0) {
+    if (!updatedKey) {
       return res.status(404).json({ message: 'Không tìm thấy QR code' });
     }
 
     res.json({
       message: 'Đã vô hiệu hóa QR code',
-      key: result.recordset[0],
+      key: updatedKey,
     });
   } catch (error) {
     console.error('Error invalidating QR code:', error);
@@ -105,38 +105,24 @@ router.post('/api/tables/invalidate/:key', auth.authenticateToken, async (req, r
 router.put('/api/tables/:id/invalidate-key', auth.authenticateToken, async (req, res) => {
   try {
     const { id } = req.params;
-    const { tableDbQuery } = require('../controllers/tables');
-
-    const tableResult = await tableDbQuery(
-      'SELECT * FROM tables WHERE id = @id',
-      [{ name: 'id', type: db.sql.Int, value: id }],
-    );
-
-    if (tableResult.recordset.length === 0) {
+    const table = await Table.findById(id);
+    if (!table) {
       return res.status(404).json({ message: 'Không tìm thấy bàn' });
     }
 
-    const result = await tableDbQuery(
-      'UPDATE table_keys SET is_valid = @isValid WHERE table_id = @tableId AND is_valid = @currentValid',
-      [
-        { name: 'tableId', type: db.sql.Int, value: id },
-        { name: 'isValid', type: db.sql.Bit, value: false },
-        { name: 'currentValid', type: db.sql.Bit, value: true },
-      ],
+    const result = await TableKey.updateMany(
+      { tableId: id, isValid: true },
+      { $set: { isValid: false } },
     );
 
-    await tableDbQuery(
-      'UPDATE tables SET status = @status WHERE id = @id',
-      [
-        { name: 'id', type: db.sql.Int, value: id },
-        { name: 'status', type: db.sql.NVarChar(50), value: 'Trống' },
-      ],
-    );
+    table.status = 'Trống';
+    table.is_buffet = false;
+    await table.save();
 
     res.json({
       message: 'Đã vô hiệu hóa tất cả QR code của bàn và đặt lại trạng thái bàn',
       table_id: id,
-      invalidated_keys: result.rowsAffected[0],
+      invalidated_keys: result.modifiedCount,
     });
   } catch (error) {
     console.error('Error invalidating table keys:', error);
@@ -152,40 +138,21 @@ router.post('/api/tables/reset', auth.authenticateToken, async (req, res) => {
       return res.status(400).json({ message: 'Thiếu order_id' });
     }
 
-    const { tableDbQuery } = require('../controllers/tables');
-    const ORDER_DB = process.env.ORDER_DB || process.env.DB_DATABASE;
-
-    const orderResult = await tableDbQuery(
-      `
-      SELECT table_id 
-      FROM ${ORDER_DB}.dbo.orders
-      WHERE id = @orderId
-    `,
-      [{ name: 'orderId', type: db.sql.Int, value: order_id }]
-    );
-
-    if (orderResult.recordset.length === 0) {
+    const order = await Order.findById(order_id);
+    if (!order) {
       return res.status(404).json({ message: 'Không tìm thấy đơn hàng' });
     }
 
-    const tableId = orderResult.recordset[0].table_id;
+    const tableId = order.tableId;
 
-    await tableDbQuery(
-      `
-      UPDATE tables
-      SET status = N'Trống', is_buffet = 0
-      WHERE id = @tableId
-    `,
-      [{ name: 'tableId', type: db.sql.Int, value: tableId }]
-    );
+    await Table.findByIdAndUpdate(tableId, {
+      status: 'Trống',
+      is_buffet: false,
+    });
 
-    await tableDbQuery(
-      `
-      UPDATE table_keys
-      SET is_valid = 0
-      WHERE table_id = @tableId
-    `,
-      [{ name: 'tableId', type: db.sql.Int, value: tableId }]
+    await TableKey.updateMany(
+      { tableId },
+      { $set: { isValid: false } },
     );
 
     res.json({ success: true, table_id: tableId });

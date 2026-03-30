@@ -59,8 +59,11 @@ class SocketManager {
     });
 
     this.orderSocket.on('new_order', (data) => {
-      this.io.to(`table_${data.order_id}`).emit('new_order', data);
+      if (data.table_id) {
+        this.io.to(`table_${data.table_id}`).emit('new_order', data);
+      }
       this.io.to('kitchen').emit('new_order', data);
+      this.io.emit('new_order', data);
     });
 
     this.orderSocket.on('order_status_updated', (data) => {

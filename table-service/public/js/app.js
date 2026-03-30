@@ -71,8 +71,10 @@ async function initializeApp() {
 }
 
 function initializeSocket() {
-    // Kết nối với Gateway socket.io (port 3000)
-    socket = io('http://localhost:3000', {
+    const gatewayUrl = `${window.location.protocol}//${window.location.host.replace(':3011', ':3000')}`;
+
+    // Kết nối với Gateway socket.io
+    socket = io(gatewayUrl, {
         path: '/socket.io/',
         transports: ['websocket', 'polling']
     });
@@ -101,7 +103,7 @@ function initializeSocket() {
     socket.on('order_status_updated', (data) => {
         console.log('📦 Order status updated:', data);
         // Kiểm tra xem có phải đơn hàng của bàn này không
-        if (data.table_id && parseInt(data.table_id) === parseInt(currentTableId)) {
+        if (data.table_id && String(data.table_id) === String(currentTableId)) {
             showNotification('Trạng thái đơn hàng đã được cập nhật!');
             // Reload order để cập nhật status
             loadCurrentOrder();
@@ -112,7 +114,7 @@ function initializeSocket() {
     socket.on('payment_completed', (data) => {
         console.log('💰 Payment completed:', data);
         // Kiểm tra xem có phải đơn hàng của bàn này không
-        if (data.table_id && parseInt(data.table_id) === parseInt(currentTableId)) {
+        if (data.table_id && String(data.table_id) === String(currentTableId)) {
             showNotification('Đơn hàng đã được thanh toán thành công!', 'success');
             // Reload order ngay lập tức để cập nhật trạng thái
             loadCurrentOrder();
@@ -122,7 +124,7 @@ function initializeSocket() {
     // Lắng nghe event order item delivered (món đã giao)
     socket.on('order_item_delivered', (data) => {
         console.log('✅ Order item delivered:', data);
-        if (data.table_id && data.table_id == currentTableId) {
+        if (data.table_id && String(data.table_id) === String(currentTableId)) {
             showNotification('Món ăn đã được giao!', 'success');
             loadCurrentOrder();
         }
@@ -230,7 +232,7 @@ function renderMenu(searchTerm = '') {
             </div>
             <div class="foods-grid">
                 ${filteredFoods.map(food => `
-                    <div class="food-item" onclick="openFoodModal(${food.id})">
+                    <div class="food-item" onclick="openFoodModal('${String(food.id)}')">
                         <div class="food-image-container">
                             <img src="${getImageUrl(food.image_url)}"
                                  alt="${food.name}" class="food-image"
@@ -297,7 +299,7 @@ function openFoodModal(foodId) {
 
 function findFoodById(foodId) {
     for (const category of menu) {
-        const food = category.foods.find(f => f.id === foodId);
+        const food = category.foods.find(f => String(f.id) === String(foodId));
         if (food) return food;
     }
     return null;
@@ -345,7 +347,7 @@ function getDefaultImage() {
 }
 
 function addToCart() {
-    const foodId = parseInt(modal.dataset.foodId);
+    const foodId = modal.dataset.foodId;
     const quantity = parseInt(document.getElementById('modal-quantity').textContent);
     const isBuffet = modal.dataset.isBuffet === 'true';
 
@@ -358,7 +360,7 @@ function addToCart() {
         if (!food) return;
 
         // Check if item already in cart
-        const existingItem = cart.find(item => item.food_id === foodId);
+        const existingItem = cart.find(item => String(item.food_id) === String(foodId));
 
         if (existingItem) {
             existingItem.quantity += quantity;
@@ -383,7 +385,7 @@ function addToCart() {
 async function addFoodToBuffet(foodId, quantity) {
     try {
         const orderData = {
-            table_id: parseInt(currentTableId),
+            table_id: currentTableId,
             table_key: tableKey,
             items: [{ food_id: foodId, quantity: quantity }]
         };
@@ -788,7 +790,7 @@ async function orderBuffet() {
 
     try {
         const orderData = {
-            table_id: parseInt(currentTableId),
+            table_id: currentTableId,
             table_key: tableKey,
             free_drink_id: null, // Không cần chọn nước miễn phí
             buffet_price: buffetPrice,
@@ -1000,7 +1002,7 @@ function renderBuffetFoodCategories() {
             </div>
             <div class="foods-grid">
                 ${category.foods.map(food => `
-                    <div class="food-item" onclick="openBuffetFoodModal(${food.id})">
+                    <div class="food-item" onclick="openBuffetFoodModal('${String(food.id)}')">
                         <div class="food-image-container">
                             <img src="${getImageUrl(food.image_url)}"
                                  alt="${food.name}" class="food-image"
@@ -1069,7 +1071,7 @@ function findBuffetFoodById(foodId) {
 
     for (const category of buffetMenu.foods) {
         if (category.foods) {
-            const food = category.foods.find(f => f.id === foodId);
+            const food = category.foods.find(f => String(f.id) === String(foodId));
             if (food) return food;
         }
     }
@@ -1084,7 +1086,7 @@ async function placeOrder() {
 
     try {
         const orderData = {
-            table_id: parseInt(currentTableId),
+            table_id: currentTableId,
             table_key: tableKey, // Thêm key vào request
             items: cart.map(item => ({
                 food_id: item.food_id,
@@ -1258,7 +1260,7 @@ function renderCurrentOrder(orders, summary) {
     // Kiểm tra xem có đơn nào đang pending payment không
     const hasPendingPayment = orders.some(o => {
         const ps = Array.isArray(o.payment_status) ? o.payment_status[0] : o.payment_status;
-        return ps === 'pending' || o.status === 'Yêu cầu thanh toán';
+        return ps === 'pending' || ps === 'waiting' || o.status === 'Yêu cầu thanh toán';
     });
     
     const canRequestPayment = paymentStatus === 'unpaid' && !hasPendingPayment;
@@ -1431,7 +1433,7 @@ function renderCurrentOrder(orders, summary) {
             
             ${canRequestPayment ? `
                 <div class="payment-section">
-                    <button class="payment-btn" onclick="showPaymentModal(${orders[0].id}, ${summary.total_amount})">
+                    <button class="payment-btn" onclick="showPaymentModal('${String(orders[0].id)}', ${summary.total_amount})">
                         <i class="fas fa-bell"></i>
                         Yêu cầu thanh toán
                     </button>
@@ -1469,6 +1471,7 @@ function getPaymentStatusClass(paymentStatus) {
     switch (paymentStatus) {
         case 'paid': return 'paid';
         case 'pending': return 'pending';
+        case 'waiting': return 'pending';
         case 'unpaid': return 'unpaid';
         default: return 'unpaid';
     }
@@ -1478,6 +1481,7 @@ function getPaymentStatusText(paymentStatus) {
     switch (paymentStatus) {
         case 'paid': return 'Đã thanh toán';
         case 'pending': return 'Yêu cầu thanh toán';
+        case 'waiting': return 'Yêu cầu thanh toán';
         case 'unpaid': return 'Chưa thanh toán';
         default: return 'Chưa thanh toán';
     }
