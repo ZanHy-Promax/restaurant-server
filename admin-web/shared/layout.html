@@ -1,0 +1,99 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta http-equiv="Content-Language" content="vi">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{PAGE_TITLE}} - Quản lý Nhà hàng</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/menu-style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo">
+                <h2>Nhà Hàng</h2>
+                <button class="sidebar-toggle" id="sidebar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            <ul class="nav">
+                <li class="nav-item {{DASHBOARD_ACTIVE}}" data-page="dashboard" data-tooltip="Tổng quan">
+                    <a href="index.html"><i class="fas fa-tachometer-alt"></i> <span>Tổng quan</span></a>
+                </li>
+                <li class="nav-item {{TABLES_ACTIVE}}" data-page="tables" data-tooltip="Quản lý bàn">
+                    <a href="tables.html"><i class="fas fa-table"></i> <span>Quản lý bàn</span></a>
+                </li>
+                <li class="nav-item {{MENU_ACTIVE}}" data-page="menu" data-tooltip="Quản lý menu">
+                    <a href="menu.html"><i class="fas fa-utensils"></i> <span>Quản lý menu</span></a>
+                </li>
+                <li class="nav-item {{ORDERS_ACTIVE}}" data-page="orders" data-tooltip="Đơn hàng">
+                    <a href="orders.html"><i class="fas fa-shopping-cart"></i> <span>Đơn hàng</span></a>
+                </li>
+                <li class="nav-item {{KITCHEN_ACTIVE}}" data-page="kitchen" data-tooltip="Nhà bếp">
+                    <a href="kitchen.html"><i class="fas fa-fire"></i> <span>Nhà bếp</span></a>
+                </li>
+                <li class="nav-item {{INVENTORY_ACTIVE}}" data-page="inventory" data-tooltip="Kho hàng">
+                    <a href="inventory.html"><i class="fas fa-boxes"></i> <span>Kho hàng</span></a>
+                </li>
+                <li class="nav-item {{USERS_ACTIVE}}" data-page="users" data-tooltip="Người dùng">
+                    <a href="users.html"><i class="fas fa-users"></i> <span>Người dùng</span></a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="header-left">
+                    <button class="mobile-toggle" id="mobile-toggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="search-bar">
+                        <input type="text" placeholder="Tìm kiếm...">
+                        <button><i class="fas fa-search"></i></button>
+                    </div>
+                </div>
+                <div class="user-info">
+                    <span class="user-name">Admin</span>
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="dropdown">
+                        <button class="dropdown-toggle"><i class="fas fa-caret-down"></i></button>
+                        <div class="dropdown-menu">
+                            <a href="#"><i class="fas fa-user-cog"></i> Hồ sơ</a>
+                            <a href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                {{PAGE_CONTENT}}
+            </div>
+        </div>
+    </div>
+
+    <!-- Shared Modals -->
+    {{SHARED_MODALS}}
+
+    <!-- Page Specific Modals -->
+    {{PAGE_MODALS}}
+
+    <!-- Scripts -->
+    <script src="js/shared.js"></script>
+    <script src="js/{{PAGE_SCRIPT}}"></script>
+</body>
+</html>
